@@ -1,0 +1,6 @@
+pygame>=2.5
+numpy
+Pillow
+reportlab
+segno
+# volitelné – hlasový výstup ručního hlášení a budíku:

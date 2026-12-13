@@ -1,0 +1,22 @@
+name: Build macOS (Apple Silicon M1/M2/M3/M4)
+on: [workflow_dispatch, push]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14          # arm64 (Apple Silicon)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: uname -m && bash mac/build_mac.sh
+      - run: mv dist/APEX-macOS.zip dist/APEX-AppleSilicon.zip && mv dist/APEX-macOS.dmg dist/APEX-AppleSilicon.dmg
+      # Release nezabírá artifact kvótu – stahuje se v záložce Releases
+      - name: Publish release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest dist/APEX-AppleSilicon.zip dist/APEX-AppleSilicon.dmg --title "APEX pro Apple Silicon (M1–M4)" --notes "Build z commitu ${GITHUB_SHA::7}. Po stažení: pravý klik → Otevřít (aplikace není podepsaná)."
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with: { name: APEX-AppleSilicon, path: dist/APEX-AppleSilicon.zip, retention-days: 3 }
